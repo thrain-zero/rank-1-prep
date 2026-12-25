@@ -2,7 +2,7 @@
    This file loads last and stands alone: it adds one box to the Progress page and listens to save(). Without it, or without a
    connection, the rest of the site works as before. Progress is always saved in the browser first, and copies are joined with merge(). */
 (() => {
-  const API = 'https://rank-1-prep-sync.meta-genshin.workers.dev', CLIENT = '';
+  const API = 'https://rank-1-prep-sync.meta-genshin.workers.dev', CLIENT = '380387391455-6tv0tltm3fe2l69dbotadghgvbkq8mpn.apps.googleusercontent.com';
   if (!CLIENT || window.claude?.use) return;                // inside Claude, js/store.js keeps the progress with the Claude account
   const GAP = 120000, FIRST = 5000, VER = Object.keys(STOPS).length + PZ.length + Object.keys(EXAM).length; // VER grows with the site, so an old open tab can tell that a newer one has saved
   const clean = () => merge(P, null), sorted = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
