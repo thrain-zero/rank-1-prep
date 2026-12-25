@@ -77,7 +77,7 @@
     if (box.dataset.mode !== mode) {
       box.dataset.mode = mode;
       box.innerHTML = me ? '<b>On all your devices</b><span class="done">On. Sign in with the same Google account on your other devices.</span><span id="gsm"></span><span id="gsn" role="status"></span><div class="acts"><button class="btn alt" id="gso">Sign out</button><button class="btn alt" id="gsd">Delete the synced copy</button></div>'
-        : '<b>On all your devices</b><span>Sign in with Google, and your progress is there on every device where you sign in. It is optional.</span><span>Only your progress and your Google account number are stored, not your name or email.</span><span id="gsn" role="status"></span><div class="acts" id="gsb" style="min-height:44px"></div>';
+        : '<b>On all your devices</b><span>Sign in with Google, and your progress is there on every device where you sign in. It is optional.</span><span>Only your progress and your Google account number are stored, not your name or email. <a href="privacy.html">Privacy</a></span><span id="gsn" role="status"></span><div class="acts" id="gsb" style="min-height:44px"></div>';
       if (me) {
         $('#gsm').textContent = me.mail ? 'Signed in as ' + me.mail : ''; $('#gso').onclick = e => { e.target.disabled = true; note = ''; signOut(false); };
         $('#gsd').onclick = e => { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete'; return; } delete b.dataset.sure; b.textContent = 'Delete the synced copy'; signOut(true); };
