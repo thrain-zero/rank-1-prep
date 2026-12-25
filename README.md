@@ -2,7 +2,7 @@
 
 A preparation site for the RBI Grade A (General) exam. The Reasoning and Quant sections are ready. The other sections of the paper are listed on the Grade A page and are not built yet.
 
-It is a plain static site: no build step, no server, no account. Open `index.html`, or run `npm start` and open the address it prints.
+It is a plain static site: no build step, and no account needed. Open `index.html`, or run `npm start` and open the address it prints.
 
 ## What is in it
 
@@ -18,6 +18,8 @@ It is a plain static site: no build step, no server, no account. Open `index.htm
 Progress is kept in the browser (localStorage, with a second copy in IndexedDB). It stays when the browsing history is cleared. Clearing cookies and site data erases it, so the Progress page can save a file and restore from it. In Chrome and Edge on a computer it can also keep that file up to date by itself.
 
 Each person can set a daily time goal and change it at any time. The site counts the time it is open in front of the person and stops when the tab is hidden or nothing is touched for 5 minutes (10 minutes in a set). The time is stored for each day and each device, so joining two copies never counts a minute twice.
+
+**On all devices.** People who sign in with Google on the Progress page get their progress on every device. It is optional. Each save goes to the browser first; the copy is sent every 2 minutes and when the page is left, and copies from different devices are joined. The service stores the Google account number and the progress, not the name or email.
 
 ## Files
 
@@ -35,6 +37,8 @@ Each person can set a daily time goal and change it at any time. The site counts
 | `js/time.js` | Daily goal, time on the site and the Your time page |
 | `js/session.js` | Drills, puzzle sets, mocks and the report |
 | `js/pages.js` | Pages and navigation |
+| `js/sync.js` | Google sign-in and sync. Loads last; the site works without it |
+| `worker/` | The sync service: a Cloudflare Worker and its D1 tables |
 
 ## Tests
 
@@ -43,6 +47,8 @@ Each person can set a daily time goal and change it at any time. The site counts
 ```
 PLAYWRIGHT=/path/to/playwright CHROME=/path/to/chrome npm test
 ```
+
+The sync tests also need Miniflare 4 (`MINIFLARE=/path/to/miniflare`). They run the real worker with a test database and never touch the live one.
 
 `node tools/make-puzzles.js row` prints new sets for one layout without writing them.
 Two sets in `data/puzzles2.js` had wording corrected after the file was made (`n2-group-unc-1`, `n3-group-unc-1`), so running the tool again changes a few of their options.
