@@ -6,7 +6,7 @@ const lineOf = t => LINES.find(l => l.stops.includes(t)), ORDER = LINES.flatMap(
 const LV = ['Warm-up', 'GATE level', 'Rank level'], LVS = ['Get the idea working. 1 mark each', 'Exam-style, 1 mark each. Clears the stop', 'Exam-style, 2 marks each. For a high rank'];
 const EXAM = { C: { one: 5, two: 10, min: 45, name: 'C test' }, D: { one: 5, two: 10, min: 45, name: 'Data structures and algorithms test' }, F: { one: 10, two: 15, min: 72, name: 'Full test' } };
 for (const x of Object.values(EXAM)) { x.n = x.one + x.two; x.max = x.one + 2 * x.two; }
-const blank = () => ({ lv: {}, mist: {}, mocks: [], n: 0, sets: [], goals: [], days: {} }); // goals and days: ../js/time.js
+const blank = () => ({ lv: {}, mist: {}, mocks: [], n: 0, sets: [], goals: [], days: {}, plan: { done: {} } }); // goals and days: ../js/time.js, plan: plan.js
 const KEY = /^[gw]:[a-z]{1,12}(:\d{1,10}){2,3}$/, KINDS = ['drill', 'mist', 'mock', 'mix'], MAXSETS = 60, MAXGOALS = 100, MAXDAYS = 120;
 
 /* An answer is null (skipped), an option number, a list of option numbers, or typed text such as "-12".
@@ -30,6 +30,8 @@ function merge(a, b) { // safe in any order: best level wins, newest mistake rec
     for (const g of list(s.goals)) if (Array.isArray(g) && Number.isInteger(g[0]) && (g[0] === 0 || g[0] >= 5 && g[0] <= 960) && +g[1] > 0 && +g[1] < soon && !o.goals.some(z => z[1] === +g[1])) o.goals.push([g[0], +g[1]]);
     for (const k in ob(s.days)) if (realDay(k, soon)) for (const w in ob(s.days[k])) { const v = Math.min(86400, Math.floor(+s.days[k][w])); if (/^[a-z0-9]{8}$/.test(w) && v > 0) { const y = o.days[k] = o.days[k] || {}; y[w] = Math.max(has(y, w) ? y[w] : 0, v); } }
   }
+  const stamp = v => Array.isArray(v) && +v[1] > 0 && +v[1] < soon; // the plan: the newest choice wins
+  for (const s of [ob(ob(a).plan), ob(ob(b).plan)]) { if (stamp(s.h) && +s.h[0] >= 1 && +s.h[0] <= 16 && !(o.plan.h?.[1] >= +s.h[1])) o.plan.h = [+s.h[0], +s.h[1]]; for (const k in ob(s.done)) if (/^[a-z]{1,6}(:\d{1,2})?$/.test(k) && stamp(s.done[k]) && !(has(o.plan.done, k) && o.plan.done[k][1] >= +s.done[k][1])) o.plan.done[k] = [s.done[k][0] ? 1 : 0, +s.done[k][1]]; }
   const ks = Object.keys(o.mist).sort((x, y) => o.mist[y][1] - o.mist[x][1]); ks.slice(300).forEach(k => delete o.mist[k]); for (const k of ['mocks', 'sets']) o[k].sort((x, y) => x.d - y.d); o.sets = o.sets.slice(-MAXSETS);
   o.goals.sort((x, y) => x[1] - y[1]); o.goals = o.goals.slice(-MAXGOALS); Object.keys(o.days).sort().slice(0, -MAXDAYS).forEach(k => delete o.days[k]); return o;
 }

@@ -7,7 +7,7 @@ const answer = (p, k, ok) => p.evaluate(([k, ok]) => { const q = fromKey(k), O =
 const finish = p => p.evaluate(() => document.querySelector('#nq').click());
 
 for (const [name, o] of [['computer', {}], ['phone', PHONE]]) test(`every page of every stop opens on a ${name}, and nothing is wider than the screen`, opts, async () => {
-  const p = await gate(o); for (const h of ['', 'build', 'mock', 'mistakes', 'reports', 'progress', 'time']) { await p.go(h); assert.ok(await wide(p) <= 0, h + ' is too wide'); assert.ok(await p.locator('h1').count() === 1, h); }
+  const p = await gate(o); for (const h of ['', 'plan', 'build', 'mock', 'mistakes', 'reports', 'progress', 'time']) { await p.go(h); assert.ok(await wide(p) <= 0, h + ' is too wide'); assert.ok(await p.locator('h1').count() === 1, h); }
   const bad = await p.evaluate(() => { const out = [], w = document.documentElement; for (const t of ORDER) for (const tab of ['learn', 'play', 'rules', 'drill']) { stopPage(t, tab); document.querySelectorAll('details').forEach(d => { d.open = true; d.ontoggle(); }); const x = app.textContent.match(/.{0,30}((?<!“)undefined|NaN|\[object|&(lt|gt|amp|nbsp);).{0,30}/); if (x) out.push(t + ' ' + tab + ': ' + x[0]); if (w.scrollWidth > innerWidth) out.push(`${t} ${tab}: too wide by ${w.scrollWidth - innerWidth}`); if (tab === 'learn' && document.querySelectorAll('.ty details').length !== K.TIER[t].flat().length) out.push(t + ': kinds are missing'); } return out; });
   assert.deepStrictEqual(bad, []); await done(p);
 });

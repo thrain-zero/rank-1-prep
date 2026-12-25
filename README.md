@@ -50,6 +50,7 @@ Each person can set a daily time goal and change it at any time. The site counts
 - **One map, 31 stops, 6 lines**: foundations (no computer science needed), C, C inside memory, data structures, algorithms, graphs. Each stop names the stops to know first.
 - **Each stop** has a lesson from zero, a step-by-step model, rules, every kind of question solved, and drills at three levels.
 - **Questions**: 310 generated kinds and 124 written ones, in the three GATE forms (MCQ, MSQ and typed number). They are made for this site. They are not past papers.
+- **The study plan** (`#plan`) covers every subject of the CS paper, also those that are not built yet. It starts from today each time, shares out the days that are left, and keeps the hours and the ticks with the progress.
 - **Tests** use the GATE marks: a wrong MCQ costs a third of its marks, and a wrong MSQ or number costs nothing.
 
 | Path | What it holds |
@@ -58,6 +59,8 @@ Each person can set a daily time goal and change it at any time. The site counts
 | `gate-cse/js/gen-*.js` | Generators. Key: `g:stop:level:kind:seed`, where kind is the place in its level |
 | `gate-cse/data/written.js` | Written questions. Key: `w:stop:number:seed` |
 | `gate-cse/data/stops.js`, `gate-cse/data/notes.js` | Map, rules and lessons |
+| `gate-cse/data/plan.js` | Subjects of the study plan: order, marks, hours, topics. Add topics at the end of a list only, because ticks are stored by position |
+| `gate-cse/js/plan.js` | Shares out the days, and the Plan page |
 | `gate-cse/js/toys.js` | The models |
 | `gate-cse/js/store.js`, `session.js`, `pages.js` | Progress, drills and tests, pages |
 
