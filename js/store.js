@@ -5,8 +5,8 @@ const lineOf = t => LINES.find(l => l.stops.includes(t)), ORDER = LINES.flatMap(
 const secOf = t => lineOf(t).sec || 'reasoning', linesOf = s => LINES.filter(l => (l.sec || 'reasoning') === s), orderOf = s => linesOf(s).flatMap(l => l.stops), isQ = t => secOf(t) === 'quant', isD = t => Object.hasOwn(Q.S, t); // isD: questions come in sets of five on the same data
 const PZID = Object.fromEntries(PZ.map(p => [p.id, p])), LV = ['Warm-up', 'RBI level', 'Topper'], LVS = ['Get the rule working', 'Exam-style. Clears the stop', 'Harder than most mocks'];
 const EXAM = { A: { n: 50, neg: 1 / 3, nt: '⅓', min: 45, sec: 'reasoning', name: 'Reasoning Grade A' }, B: { n: 60, neg: 1 / 4, nt: '¼', min: 45, sec: 'reasoning', name: 'Reasoning Grade B' }, QA: { n: 50, neg: 1 / 3, nt: '⅓', min: 45, sec: 'quant', name: 'Quant Grade A' }, QB: { n: 30, neg: 1 / 4, nt: '¼', min: 25, sec: 'quant', name: 'Quant Grade B' } };
-const blank = () => ({ lv: {}, seen: {}, mist: {}, mocks: [], n: 0, sets: [] });
-const KEY = /^[a-z0-9:.-]{3,60}$/i, KINDS = ['drill', 'pz', 'mist', 'mock', 'mix'], MAXSETS = 60;
+const blank = () => ({ lv: {}, seen: {}, mist: {}, mocks: [], n: 0, sets: [], goals: [], days: {} }); // goals and days: js/time.js
+const KEY = /^[a-z0-9:.-]{3,60}$/i, KINDS = ['drill', 'pz', 'mist', 'mock', 'mix'], MAXSETS = 60, MAXGOALS = 100, MAXDAYS = 120;
 
 /* One finished set: { d: when, k: kind, t: stop, l: level, x: exam, arr: seconds on the arrangement, rd: seconds reading answers, q: [[key, seconds, picked option or null]] } */
 function cleanSet(s) {
@@ -14,8 +14,9 @@ function cleanSet(s) {
   const q = s.q.filter(x => Array.isArray(x) && KEY.test(x[0])).slice(0, 100).map(x => [String(x[0]), sec(x[1]), Number.isInteger(x[2]) && x[2] >= 0 && x[2] < 5 ? x[2] : null]); if (!q.length) return null;
   const o = { d: +s.d, k: s.k, q }; if (Object.hasOwn(STOPS, s.t)) o.t = s.t; if ([1, 2, 3].includes(+s.l)) o.l = +s.l; if (Object.hasOwn(EXAM, s.x)) o.x = s.x; if ((s.k === 'drill' || s.k === 'pz') && !(o.t && o.l) || (s.k === 'mock' && !o.x)) return null; if (+s.arr) o.arr = sec(s.arr); if (+s.rd) o.rd = sec(s.rd); if (+s.of > s.q.length) o.of = Math.min(100, Math.floor(+s.of)); return o;
 }
+const realDay = (k, soon) => { const t = /^20\d\d-\d\d-\d\d$/.test(k) ? Date.parse(k + 'T00:00:00Z') : NaN; return t < soon && new Date(t).toISOString().slice(0, 10) === k; };
 function merge(a, b) { // safe in any order: best level wins, newest mistake record wins, sets are joined
-  const o = blank(), ob = x => x && typeof x === 'object' ? x : {}, has = Object.hasOwn;
+  const o = blank(), ob = x => x && typeof x === 'object' ? x : {}, has = Object.hasOwn, soon = Date.now() + 2 * 864e5;
   for (const s of [ob(a), ob(b)]) {
     for (const t in ob(s.lv)) if (has(STOPS, t)) o.lv[t] = [0, 1, 2].map(i => Math.max((o.lv[t] || [0, 0, 0])[i], Number((s.lv[t] || [])[i]) ? 1 : 0));
     for (const k in ob(s.seen)) if (has(PZID, k)) o.seen[k] = Math.max(o.seen[k] || 0, Number(s.seen[k]) || 0);
@@ -23,8 +24,11 @@ function merge(a, b) { // safe in any order: best level wins, newest mistake rec
     for (const m of Array.isArray(s.mocks) ? s.mocks : []) if (m && +m.d && has(EXAM, m.x) && !o.mocks.some(z => z.d === +m.d)) o.mocks.push({ d: +m.d, x: m.x, s: +m.s || 0, r: +m.r || 0, w: +m.w || 0 });
     for (const x of Array.isArray(s.sets) ? s.sets : []) { const c = cleanSet(x); if (c && !o.sets.some(z => z.d === c.d)) o.sets.push(c); }
     o.n = Math.max(o.n, +s.n || 0);
+    for (const g of Array.isArray(s.goals) ? s.goals : []) if (Array.isArray(g) && Number.isInteger(g[0]) && (g[0] === 0 || g[0] >= 5 && g[0] <= 960) && +g[1] > 0 && +g[1] < soon && !o.goals.some(z => z[1] === +g[1])) o.goals.push([g[0], +g[1]]);
+    for (const k in ob(s.days)) if (realDay(k, soon)) for (const w in ob(s.days[k])) { const v = Math.min(86400, Math.floor(+s.days[k][w])); if (/^[a-z0-9]{8}$/.test(w) && v > 0) { const y = o.days[k] = o.days[k] || {}; y[w] = Math.max(has(y, w) ? y[w] : 0, v); } }
   }
-  const ks = Object.keys(o.mist).sort((x, y) => o.mist[y][1] - o.mist[x][1]); ks.slice(200).forEach(k => delete o.mist[k]); o.mocks.sort((x, y) => x.d - y.d); o.sets.sort((x, y) => x.d - y.d); o.sets = o.sets.slice(-MAXSETS); return o;
+  const ks = Object.keys(o.mist).sort((x, y) => o.mist[y][1] - o.mist[x][1]); ks.slice(200).forEach(k => delete o.mist[k]); o.mocks.sort((x, y) => x.d - y.d); o.sets.sort((x, y) => x.d - y.d); o.sets = o.sets.slice(-MAXSETS);
+  o.goals.sort((x, y) => x[1] - y[1]); o.goals = o.goals.slice(-MAXGOALS); Object.keys(o.days).sort().slice(0, -MAXDAYS).forEach(k => delete o.days[k]); return o;
 }
 let P = blank(), M = null, busy = false;                    // busy: a set is running, so the page must not redraw
 const local = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
@@ -60,9 +64,9 @@ async function loadCopies() {
   const before = JSON.stringify(P), a = await idb.get('progress'); try { if (a) P = merge(P, JSON.parse(a)); } catch (e) {}
   if (!M) { const m = await idb.get('mock'); try { if (m && !M) { M = goodMock(JSON.parse(m)); if (M) local.set('rl1m', M); } } catch (e) {} } if (JSON.stringify(P) !== before) { local.set('rl1', P); refresh(); }
   file.handle = await idb.get('file') || null; if (file.handle) { try { file.ok = await file.handle.queryPermission({ mode: 'readwrite' }) === 'granted'; } catch (e) { file.handle = null; } refresh(); }
-  try { const c = window.claude; if (!c?.use) return; c.use('downloads').then(d => { file.saver = d || null; }, () => {}); const [db, us] = await Promise.all([c.use('db'), c.use('user')]); if (!db || !us) return; const id = await us.id(); if (!id) return; const d = db.doc(`data/users/${id}/progress`), s = await d.get(); const old = JSON.stringify(P); if (s.exists) P = merge(P, s.data()); if (s.exists || !s.metadata?.fromCache) { account = d; if (P.n) save(); } if (JSON.stringify(P) !== old) refresh(); } catch (e) {}
+  try { const c = window.claude; if (!c?.use) return; c.use('downloads').then(d => { file.saver = d || null; }, () => {}); const [db, us] = await Promise.all([c.use('db'), c.use('user')]); if (!db || !us) return; const id = await us.id(); if (!id) return; const d = db.doc(`data/users/${id}/progress`), s = await d.get(); const old = JSON.stringify(P); if (s.exists) P = merge(P, s.data()); if (s.exists || !s.metadata?.fromCache) { account = d; if (P.n || P.goals.length) save(); } if (JSON.stringify(P) !== old) refresh(); } catch (e) {}
 }
-addEventListener('storage', e => { if (e.key === 'rl1' && e.newValue) { try { P = merge(P, JSON.parse(e.newValue)); } catch (x) {} } });
+addEventListener('storage', e => { if (e.key === 'rl1' && e.newValue) { try { P = merge(P, JSON.parse(e.newValue)); paintTime(); } catch (x) {} } });
 
 /* ---- the progress file: survives clearing cookies and site data, and moves to another device ---- */
 const file = { handle: null, ok: false, saver: null, can: typeof showSaveFilePicker === 'function' && self === top };

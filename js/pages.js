@@ -3,10 +3,10 @@ let view = 'home', want = null;                              // want: the tab to
 const nav = h => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
 const EXAMDAY = new Date(2027, 0, 18), daysLeft = () => Math.round((EXAMDAY - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5), dm = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 const NAV = [['reasoning', 'Reasoning'], ['quant', 'Quant'], ['build', 'Build a set'], ['mock', 'Mocks'], ['mistakes', 'Mistakes'], ['reports', 'Reports'], ['progress', 'Progress']];
-const bar = on => `<nav class="site" aria-label="Site"><div class="w"><a class="br" href="#">Rank 1 prep</a><div>${NAV.map(([h, n]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</div></div></nav>`;
+const bar = on => `<nav class="site" aria-label="Site"><div class="w"><div class="bt"><a class="br" href="#">Rank 1 prep</a>${timeLink(on === 'time')}</div><div>${NAV.map(([h, n]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</div></div></nav>`;
 const plainTop = (h, sub = '') => `<div class="top" style="--c:var(--ink);--ct:var(--bg)"><div class="w"><h1>${h}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div>`;
 function route(keep) {
-  leave(); const h = location.hash.slice(1), y = scrollY, rep = h.match(/^report-(\d+)$/), pages = { 'rbi-grade-a': gradeA, reasoning: () => section('reasoning'), quant: () => section('quant'), mock: mockHome, mistakes, reports, build, progress: progressPage }; view = h || 'home';
+  leave(); const h = location.hash.slice(1), y = scrollY, rep = h.match(/^report-(\d+)$/), pages = { 'rbi-grade-a': gradeA, reasoning: () => section('reasoning'), quant: () => section('quant'), mock: mockHome, mistakes, reports, build, time: timePage, progress: progressPage }; view = h || 'home';
   if (Object.hasOwn(STOPS, h)) stopPage(h, keep === true ? tabNow : want || 'play'); else if (rep) report(+rep[1]); else if (Object.hasOwn(pages, h)) pages[h](); else { view = 'home'; home(); } want = null; scrollTo(0, keep === true ? y : 0);
 }
 addEventListener('hashchange', () => route());
@@ -24,10 +24,11 @@ const SECT = [['Reasoning', 50, 45, 'reasoning'], ['Quantitative aptitude', 50, 
 function home() {
   const d = daysLeft(), last = P.sets.slice(-3).reverse();
   app.innerHTML = `${bar('')}<div class="w hero"><div><h1>Rank 1 prep</h1><p>${d > 1 ? 'RBI Grade A, one section at a time. Reasoning and Quant are ready.' : 'Trust your practice.'}</p></div><p class="cd"><b>${d > 0 ? d : d === 0 ? 'Today' : 'Done'}</b><span>${d > 0 ? (d === 1 ? 'day' : 'days') + ' to the exam on 18 January 2027' : 'Exam: 18 January 2027'}</span></p></div>
+  ${homeTime()}
   <div class="w"><a class="ex" href="#rbi-grade-a"><span><b>RBI Grade A</b><span>Officers in Grade A (General), Panel Year 2026</span></span>${track(true)}<span class="gt">Open the Grade A plan</span></a></div>
   ${contBand()}
   <div class="w secs"><h2>Sections</h2><div class="lev">${secCards()}</div></div>
-  <div class="w two"><section><h2>Latest reports</h2>${last.length ? `<div class="srs">${last.map(setRow).join('')}</div><p><a href="#reports">All reports</a></p>` : '<p class="say">After each set you get your score, the total time and the time for every question. They collect here.</p>'}</section><section><h2>Your progress</h2><p class="say">${keepNote()}</p><p><a href="#progress">${P.n ? 'Save a progress file' : 'Restore progress from a file'}</a></p></section></div>`; onCont();
+  <div class="w two"><section><h2>Latest reports</h2>${last.length ? `<div class="srs">${last.map(setRow).join('')}</div><p><a href="#reports">All reports</a></p>` : '<p class="say">After each set you get your score, the total time and the time for every question. They collect here.</p>'}</section><section><h2>Your progress</h2><p class="say">${keepNote()}</p><p><a href="#progress">${P.n ? 'Save a progress file' : 'Restore progress from a file'}</a></p></section></div>`; onCont(); onHomeTime();
 }
 /* exam day as a line: each part is as long as its time */
 function track(small) { return `<span class="trk ${small ? 'sm' : ''}">${SECT.map(([n, q, m, go]) => `<span class="${go ? 'on' : ''}" style="--m:${m}"><i></i><b>${n}</b><small>${m} min</small></span>`).join('')}</span>`; }
@@ -130,7 +131,7 @@ function progressPage(note = '') {
   const f = fileAge(), inClaude = !!window.claude?.use, auto = file.handle && file.ok;
   app.innerHTML = `${bar('progress')}${plainTop('Progress', `${P.n} questions done, ${ORDER.filter(cleared).length} of ${ORDER.length} stops cleared, ${P.sets.length} reports.`)}<div class="w body">
   <p id="pn" class="say" role="status">${note}</p><div class="lev kp"><div class="lv"><b>In this browser</b><span>Saved after every question, with a second copy. It stays when you clear your browsing history.</span><span>Clearing “cookies and site data” erases it. Private windows do not keep it.</span>${account ? '<span class="done">Also saved with your Claude account, so it comes back on any device where you sign in.</span>' : ''}</div>
-  <div class="lv"><b>In a file you keep</b><span>Nothing in the browser can erase it. Use it to come back after clearing everything, or to move to another device.</span><span>${f ? `Last saved on ${dm(f.d)}${f.more > 0 ? `. You have done ${f.more} questions since.` : '. Up to date.'}` : 'No file saved yet.'}</span><div class="acts"><button class="btn" id="sf">Save progress file</button></div></div>
+  <div class="lv"><b>In a file you keep</b><span>It holds your results, your mistakes and your daily time. Nothing in the browser can erase it. Use it to come back after clearing everything, or to move to another device.</span><span>${f ? `Last saved on ${dm(f.d)}${f.more > 0 ? `. You have done ${f.more} questions since.` : '. Up to date.'}` : 'No file saved yet.'}</span><div class="acts"><button class="btn" id="sf">Save progress file</button></div></div>
   <div class="lv"><b>Bring it back</b><span>Choose a progress file. It is joined with what is here, and the better result wins. Nothing is lost.</span><div class="acts"><label class="btn alt fl">Restore from a file<input type="file" id="rf" accept=".json,application/json"></label></div></div>
   ${file.can ? `<div class="lv"><b>Update the file by itself</b><span>${auto ? 'On. Your file is updated after every question.' : file.handle ? 'Paused. The browser asks again after a restart.' : 'Pick a file once. The site then writes to it after every question.'}</span><div class="acts"><button class="btn alt" id="af">${auto ? 'Turn off' : file.handle ? 'Turn on again' : 'Choose a file'}</button></div></div>` : ''}</div></div>`;
   const tell = t => { $('#pn').textContent = t; }, again = t => progressPage(t);

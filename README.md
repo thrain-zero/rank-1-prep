@@ -17,6 +17,8 @@ It is a plain static site: no build step, no server, no account. Open `index.htm
 
 Progress is kept in the browser (localStorage, with a second copy in IndexedDB). It stays when the browsing history is cleared. Clearing cookies and site data erases it, so the Progress page can save a file and restore from it. In Chrome and Edge on a computer it can also keep that file up to date by itself.
 
+Each person can set a daily time goal and change it at any time. The site counts the time it is open in front of the person and stops when the tab is hidden or nothing is touched for 5 minutes (10 minutes in a set). The time is stored for each day and each device, so joining two copies never counts a minute twice.
+
 ## Files
 
 | Path | What it holds |
@@ -30,6 +32,7 @@ Progress is kept in the browser (localStorage, with a second copy in IndexedDB).
 | `js/qtoys.js` | The models on the Quant stops |
 | `js/board.js`, `js/board-ui.js` | Clue checker and puzzle board |
 | `js/store.js` | Progress, copies and the progress file |
+| `js/time.js` | Daily goal, time on the site and the Your time page |
 | `js/session.js` | Drills, puzzle sets, mocks and the report |
 | `js/pages.js` | Pages and navigation |
 
