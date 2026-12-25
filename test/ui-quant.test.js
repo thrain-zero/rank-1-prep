@@ -1,0 +1,26 @@
+/* The Quant section in a real browser: rounds, data sets, the mock, and every question type on a small screen. */
+const { test, assert, open, opts, right } = require('./browser.js'), PHONE = { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, colorScheme: 'dark' };
+/* answers a round by its keys; the question number `wrong` gets a wrong answer */
+const answer = async (p, n, wrong) => { for (let i = 0; i < n; i++) { const a = await right(p, await p.evaluate(j => KEYS[j], i)); await p.click(`.opts .opt >> nth=${i === wrong ? (a + 1) % 5 : a}`); await p.click('#nq'); } };
+
+test('a quant round and a round of data sets end with the timing report', opts, async () => {
+  for (const [t, l, n] of [['percent', 2, 10], ['table', 1, 5], ['stats', 3, 10]]) {
+    const p = await open(PHONE); await p.go(t); await p.click('#tb-drill'); await p.evaluate(() => { const g = keysFor; window.keysFor = (...a) => (window.KEYS = g(...a)); }); await p.click('#lv' + l); assert.strictEqual(await p.evaluate(() => KEYS.length), n, t); assert.strictEqual(await p.evaluate(() => new Set(KEYS).size), n);
+    await answer(p, n, 1); await p.waitForSelector('.tq'); assert.strictEqual(await p.locator('.tq details').count(), n); assert.match(await p.textContent('.sum'), new RegExp(`${n - 1}/${n}`)); assert.strictEqual(await p.evaluate(([x, i]) => P.lv[x][i], [t, l - 1]), 1); assert.strictEqual(await p.evaluate(() => openMistakes().length), 1);
+    await p.reload(); assert.deepStrictEqual(await p.evaluate(([x, i]) => [P.sets.length, P.lv[x][i], openMistakes().map(k => fromKey(k).t)], [t, l - 1]), [1, 1, [t]]); await p.go('mistakes'); assert.match(await p.textContent('.body'), /1 to redo/); await p.go('reports'); assert.deepStrictEqual(p.errs, []); await p.context().close();
+  }
+});
+for (const [name, o] of [['phone', PHONE], ['desktop', {}]]) test('the Quant mock runs from start to report: ' + name, opts, async () => {
+  const p = await open(o), fit = async w => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), w); await p.go('quant'); await fit('map'); await p.go('mock'); await p.click('#mQA'); const seen = new Set();
+  for (let i = 0; i < 50; i++) { await fit('question ' + i); seen.add(await p.textContent('.stem') + await p.textContent('.ask')); await p.click('.opt >> nth=' + i % 5); if (i < 49) await p.click('#nx'); } assert.strictEqual(seen.size, 50);
+  await p.click('#sb'); await p.click('#sb', { timeout: 500 }).catch(() => {}); await p.waitForSelector('.tq'); await fit('report'); assert.strictEqual(await p.locator('.tq details').count(), 50); const m = await p.evaluate(() => P.mocks.at(-1)); assert.strictEqual(m.x, 'QA'); assert.ok(Math.abs(m.s - (m.r - m.w / 3)) < .02, JSON.stringify(m)); assert.deepStrictEqual(p.errs, []); await p.context().close();
+});
+test('every question type fits a small phone, and no chart label is cut off', opts, async () => {
+  const p = await open({ ...PHONE, viewport: { width: 320, height: 640 } }); await p.go('approx');
+  const bad = await p.evaluate(() => { const out = [], app = document.querySelector('#app'), show = (k, q) => { app.innerHTML = `<div class="blue"><div class="w body"><div class="pnp"><div><div class="stem">${stemHTML(q)}</div><p class="ask">${q.q}</p></div><div>${optHTML(q)}${whyHTML(q, q.a, '')}</div></div></div></div>`; if (document.documentElement.scrollWidth > innerWidth) out.push(k + ' is too wide'); for (const s of app.querySelectorAll('svg')) { const b = s.getBoundingClientRect(); for (const t of s.querySelectorAll('text')) { const r = t.getBoundingClientRect(); if (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1) out.push(k + ' label ' + t.textContent); } } };
+    for (const t in Q.T) for (const id in Q.T[t]) for (const n of [11, 22]) show(t + '.' + id, Q.one(t, id, n)); for (const t in Q.S) for (const id in Q.S[t]) for (let n = 1; n < 9; n++) show(t + '.' + id, Q.set(t, id, n * 77)[0]); return [...new Set(out)]; });
+  assert.deepStrictEqual(bad, []); assert.deepStrictEqual(p.errs, []); await p.context().close();
+});
+test('the models on the Quant stops answer to every control', opts, async () => {
+  const p = await open(PHONE); for (const t of await p.evaluate(() => 0) || await (async () => { await p.go('quant'); return p.evaluate(() => orderOf('quant')); })()) { await p.go(t); const n = await p.evaluate(() => { const fire = () => { if (/undefined|NaN|Infinity/.test(document.querySelector('.body').textContent)) throw Error('broken text at ' + location.hash); if (document.documentElement.scrollWidth > innerWidth) throw Error('too wide at ' + location.hash); }; let k = 0; for (const r of document.querySelectorAll('.body input[type=range]')) for (const v of [r.min, r.max, (+r.min + +r.max) / 2]) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); fire(); k++; } const N = document.querySelectorAll('.body .chip').length; for (let i = 0; i < N; i++) { document.querySelectorAll('.body .chip')[i]?.click(); fire(); k++; for (const r of document.querySelectorAll('.body input[type=range]')) for (const v of [r.min, r.max]) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); fire(); } } return k; }); assert.ok(n > 0, t + ' has no control'); } assert.deepStrictEqual(p.errs, []); await p.context().close();
+});

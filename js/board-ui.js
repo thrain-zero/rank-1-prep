@@ -50,25 +50,26 @@ function finalText(p) {
 }
 
 /* rough sheet beside a question: plain typing plus the signs a keyboard lacks */
-const PAPER = `<section class="paper" aria-labelledby="pnh"><h3 id="pnh">Pen and paper</h3><textarea id="pn" aria-labelledby="pnh" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><div class="chips">${['&gt;', '≥', '=', '≤', '&lt;'].map(c => `<button class="chip" data-c aria-label="Type ${c}">${c}</button>`).join('')}<button class="chip" id="pnc">Clear</button></div></section>`;
+const SIGNS = { reasoning: ['&gt;', '≥', '=', '≤', '&lt;'], quant: ['+', '−', '×', '÷', '=', '%'] };
+const paperHTML = t => `<section class="paper" aria-labelledby="pnh"><h3 id="pnh">Pen and paper</h3><textarea id="pn" aria-labelledby="pnh" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><div class="chips">${SIGNS[secOf(t)].map(c => `<button class="chip" data-c aria-label="Type ${c}">${c}</button>`).join('')}<button class="chip" id="pnc">Clear</button></div></section>`;
 function paper(text, on) {
   const p = $('#pn'), k = $('.paper .chips'); if (!p) return; p.value = text || ''; const tell = () => on && on(p.value); p.oninput = tell;
   k.onmousedown = e => e.preventDefault(); k.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'pnc') p.value = ''; else p.setRangeText(b.textContent, p.selectionStart, p.selectionEnd, 'end'); p.focus({ preventScroll: true }); tell(); };
 }
 
 /* ---- the metro map ---- */
-function mapSVG(W) {
+function mapSVG(W, sec) {
   const wide = W > 640, rh = wide ? 96 : 112, x0 = wide ? 28 : 34, x1 = W - x0; let s = '', d = '';
-  LINES.forEach((L, r) => {
+  const LN = linesOf(sec); LN.forEach((L, r) => {
     const y = 58 + r * rh, n = L.stops.length, rev = r % 2, xs = L.stops.map((_, i) => { const f = n === 1 ? .5 : i / (n - 1); return x0 + (rev ? 1 - f : f) * (x1 - x0); }), col = `var(--${L.c})`;
     const yn = y + rh, side = rev ? x0 : x1, k = rev ? -1 : 1;
     d += `<line x1="${xs[0]}" y1="${y}" x2="${xs[n - 1]}" y2="${y}" stroke="${col}" stroke-width="11"/>`;
-    const nx = r < 3 ? `var(--${LINES[r + 1].c})` : 'var(--ink)';
+    const nx = r < LN.length - 1 ? `var(--${LN[r + 1].c})` : 'var(--ink)';
     d = `<path d="M${side} ${y}h${k * 8}q14 0 14 14v${rh - 28}q0 14 -14 14h-8" transform="${rev ? `translate(${2 * side} 0) scale(-1 1)` : ''}" fill="none" stroke="${nx}" stroke-width="11"/>`.replace(/h-8" transform="translate/, 'h-8" transform="translate').replace(`h${k * 8}`, 'h8') + d;
     s += `<text class="ln2" x="${rev ? x1 : x0}" y="${y - 28}" text-anchor="${rev ? 'end' : 'start'}" dx="${rev ? 14 : -14}">${L.name}</text>`;
     L.stops.forEach((t, i) => { const left = xs[i] === x0, a = (wide && (i === 0 || i === n - 1)) || i === n - 1 ? (left ? 'start' : 'end') : 'middle', lx = xs[i] + (a === 'start' ? -12 : a === 'end' ? 12 : 0), c = cleared(t), g = gold(t), low = !wide && n > 4 && i % 2 ? 18 : 0, hw = Math.min(wide ? 50 : 36, (x1 - x0) / (n - 1) / 2); s += `<a href="#${t}" aria-label="${STOPS[t].full}${g ? ', topper level cleared' : c ? ', cleared' : ''}"><rect class="hit" x="${xs[i] - hw}" y="${y - 21}" width="${2 * hw}" height="${58 + low}" rx="8" fill="transparent"/><circle cx="${xs[i]}" cy="${y}" r="13" fill="${c ? col : 'var(--bg)'}" stroke="var(--ink)" stroke-width="4"/>${g ? `<circle cx="${xs[i]}" cy="${y}" r="5" fill="var(--bg)"/>` : ''}<text x="${lx}" y="${y + 33 + low}" text-anchor="${a}" ${wide ? '' : 'style="font-size:13px"'}>${STOPS[t].n}</text></a>`; });
   });
-  const y = 58 + 4 * rh, mx = wide ? x0 + 150 : W / 2;
+  const y = 58 + LN.length * rh, mx = wide ? x0 + 150 : W / 2;
   s += `<line x1="${x0 - 2}" y1="${y}" x2="${mx}" y2="${y}" stroke="var(--ink)" stroke-width="11"/><a href="#mock" aria-label="Full mock tests"><rect class="hit" x="${mx - 105}" y="${y - 27}" width="210" height="54" rx="27" fill="var(--ink)"/><text x="${mx}" y="${y + 6}" text-anchor="middle" style="fill:var(--bg);font-weight:900;font-size:18px">Full mock test</text></a>`;
   return `<svg class="map" id="map" viewBox="0 0 ${W} ${y + 40}" height="${y + 40}" role="group" aria-label="Map of the topics">${d}${s}</svg>`;
 }

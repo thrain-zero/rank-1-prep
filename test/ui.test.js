@@ -1,13 +1,6 @@
-/* Runs the site in a real browser. Skipped when Playwright is not installed. Set CHROME to use a browser that is already there. */
-const test = require('node:test'), assert = require('node:assert'), http = require('http'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '..');
-let pw; try { pw = require(process.env.PLAYWRIGHT || 'playwright'); } catch (e) {}
-const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }; let srv, b, base;
-const open = async (o = {}) => { const c = await b.newContext({ viewport: { width: 1100, height: 800 }, acceptDownloads: true, ...o }), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); p.errs = errs; p.go = async h => { await p.goto(base + '#' + h); await p.waitForTimeout(80); }; return p; };
-const opts = { skip: pw ? false : 'Playwright is not installed' };
-test.before(async () => { if (!pw) return; srv = http.createServer((q, s) => fs.readFile(path.join(R, q.url === '/' ? 'index.html' : q.url.split('?')[0]), (e, d) => { s.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(q.url)] || 'text/html' }); s.end(d); })); await new Promise(r => srv.listen(0, r)); base = `http://localhost:${srv.address().port}/`; b = await pw.chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] }); });
-test.after(async () => { await b?.close(); srv?.close(); });
+/* Runs the site in a real browser. */
+const { test, assert, fs, open, opts, right } = require('./browser.js');
 const startRound = (p, keys) => p.evaluate(k => { round({ t: 'dir', l: 2, keys: k, title: 'Test', kind: 'drill', quit() {}, again() {} }); }, keys), KEYS = [1, 2, 3, 4, 5].map(i => 'n:dir:2:' + i);
-const right = (p, k) => p.evaluate(x => fromKey(x).a, k);
 
 test('a round ends with a report: total time and time for each question', opts, async () => {
   const p = await open(); await p.go('dir'); await startRound(p, KEYS); const wait = [300, 1300, 100, 100, 700];

@@ -1,14 +1,15 @@
 # Rank 1 prep
 
-A preparation site for the RBI Grade A (General) exam. The Reasoning section is ready. The other sections of the paper are listed on the Grade A page and are not built yet.
+A preparation site for the RBI Grade A (General) exam. The Reasoning and Quant sections are ready. The other sections of the paper are listed on the Grade A page and are not built yet.
 
 It is a plain static site: no build step, no server, no account. Open `index.html`, or run `npm start` and open the address it prints.
 
 ## What is in it
 
-- **A map of 21 stops** in four lines: quick marks, figure it out, puzzles, read and judge.
+- **Two maps, 48 stops.** Reasoning has 21 stops: quick marks, figure it out, puzzles, read and judge. Quant has 27: quick marks, money and shares, rate, shape and chance, data.
 - **Each stop** has a model to play with, a Concepts page, one-line rules, and drills at three levels.
 - **Questions**: inequality, syllogism, coding, series, words, machine input, direction, relations, ranking and data sufficiency are generated, so every round is new. There are 293 puzzle sets and 171 written critical reasoning questions.
+- **Quant questions**: 393 question types and 37 kinds of data set (tables, bar and line graphs, pie charts, caselets, mixed sets), all generated with new numbers every time. Each stop lists every type, solved, and the formulas to know.
 - **Build a set** mixes topics. **Mocks** follow the Grade A and Grade B patterns.
 - **A report after every set**: total time, time for each question against a target, and the question itself on tap.
 
@@ -24,6 +25,9 @@ Progress is kept in the browser (localStorage, with a second copy in IndexedDB).
 | `data/judge.js`, `data/judge2.js` | Written questions. Add new ones at the end only: saved mistakes point to them by number |
 | `data/puzzles.js`, `data/puzzles2.js` | Puzzle sets. The second file is made by `node tools/make-puzzles.js` |
 | `data/stops.js`, `data/notes.js` | Topics, rules and concept pages |
+| `js/quant.js`, `js/quant2.js`, `js/quant3.js` | Quant generators. Keys: `q:percent:change:12345` for a question, `d:table:plain:12345:0` for the first question of a data set. New types can be added freely. Changing a type changes the questions that people saved |
+| `data/quant.js` | Quant map, rules, formulas and concept pages |
+| `js/qtoys.js` | The models on the Quant stops |
 | `js/board.js`, `js/board-ui.js` | Clue checker and puzzle board |
 | `js/store.js` | Progress, copies and the progress file |
 | `js/session.js` | Drills, puzzle sets, mocks and the report |
@@ -31,7 +35,7 @@ Progress is kept in the browser (localStorage, with a second copy in IndexedDB).
 
 ## Tests
 
-`npm test` works out the answers a second way: it reads the question text, tries all the cases and compares. It also checks that every puzzle has exactly one arrangement and that questions saved by the first version still open. The browser tests run when Playwright is installed.
+`npm test` works out the answers a second way: it reads the question text, tries all the cases and compares. It also checks that every puzzle has exactly one arrangement and that questions saved by the first version still open. For Quant, `test/quant/` holds a separate solver for every question type and every kind of data set: exactly one of the five options may pass. `SEEDS=300 npm test` checks more questions of each type. The browser tests run when Playwright is installed.
 
 ```
 PLAYWRIGHT=/path/to/playwright CHROME=/path/to/chrome npm test
