@@ -27,7 +27,7 @@ function home() {
   app.innerHTML = `${bar('')}<div class="w hero"><div><h1>Rank 1 prep</h1><p>${d > 1 ? 'Open your exam and carry on where you stopped.' : 'Trust your practice.'}</p></div><p class="cd"><b>${d > 0 ? d : d === 0 ? 'Today' : 'Done'}</b><span>${d > 0 ? (d === 1 ? 'day' : 'days') + ' to RBI Grade&nbsp;A on 18 January 2027' : 'RBI Grade&nbsp;A: 18 January 2027'}</span></p></div>
   ${homeTime()}
   <div class="w exs"><a class="ex" href="#rbi-grade-a"><span><b>RBI Grade A</b><span>Reasoning, Quant, mocks and the plan to exam day</span></span><span class="done">${M ? EXAM[M.x].name + ' mock in progress' : `${n} of ${ORDER.length} stops cleared`}</span><span class="gt">Open RBI Grade A</span></a>
-  <a class="ex" href="${gateHref()}"><span><b>GATE CSE</b><span>C programming, data structures and algorithms for GATE 2027</span></span><span class="gt">Open GATE CSE</span></a></div>
+  <a class="ex" href="${gateHref()}"><span><b>GATE CSE</b><span>C, data structures, algorithms, general aptitude and a study plan for GATE 2027</span></span><span class="gt">Open GATE CSE</span></a></div>
   <div class="w keep"><h2>Your progress</h2><p class="say">${keepNote()}</p><p><a href="#progress">${P.n ? 'Save a progress file' : 'Restore progress from a file'}</a></p></div>`; onHomeTime();
 }
 /* exam day as a line: each part is as long as its time, and turns red as the person clears its stops. A dot fills in when its section is complete */

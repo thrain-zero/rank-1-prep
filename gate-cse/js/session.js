@@ -14,18 +14,21 @@ addEventListener('keydown', e => { if (keyFn && !e.ctrlKey && !e.metaKey && !e.a
 /* ---- choosing questions: every kind takes a turn, the ones not seen for longest first ---- */
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const kindOf = k => { const x = k.split(':'); return x[0] === 'g' ? x.slice(0, 4).join(':') : x.slice(0, 3).join(':'); };
-function keysFor(t, l, n, not = []) {
+const idOf = k => fromKey(k)?.id; // which item of a word list or a text it is, if it is one
+function keysFor(t, l, n, not = [], used = []) {
   const last = P.sets.slice(-20).flatMap(s => s.q.map(x => kindOf(x[0]))).concat(not), ago = id => last.lastIndexOf(id), old = a => shuffle(a).sort((x, y) => ago(x) - ago(y)), gen = old(K.TIER[t][l - 1].map((_, v) => `g:${t}:${l}:${v}`)), wr = old(WRITTEN[t].map((x, i) => x.l === l ? `w:${t}:${i}` : '').filter(k => k && !not.includes(k)));
-  const take = Math.min(wr.length, Math.max(n >= 4 ? 1 : Math.random() < .25 ? 1 : 0, Math.floor(n / 5))), o = wr.slice(0, take); for (let i = 0; o.length < n; i++) o.push(gen[i % gen.length]); return shuffle(o).map(k => `${k}:${rnd()}`);
+  const take = Math.min(wr.length, Math.max(n >= 4 ? 1 : Math.random() < .25 ? 1 : 0, Math.floor(n / 5))), o = wr.slice(0, take); for (let i = 0; o.length < n; i++) o.push(gen[i % gen.length]); 
+  const now = new Set(used.map(idOf)), old2 = new Set(P.sets.slice(-20).flatMap(s => s.q.filter(x => x[0].startsWith(`g:${t}:`)).map(x => idOf(x[0]))));
+  return shuffle(o).map(k => { let y, id; for (let i = 0; i < 24; i++) { y = `${k}:${rnd()}`; if (k[0] === 'w' || !(id = idOf(y)) || !now.has(id) && (i > 11 || !old2.has(id))) break; } now.add(id); return y; }); // an item of a list comes once in a round, and new ones first
 }
 
 /* ---- question card ---- */
 const plain = h => { const d = document.createElement('div'); d.innerHTML = h.replace(/<br>/g, ' '); return d.textContent; }, L4 = 'abcd';
 const KIND = { mcq: '<b>Choose one.</b> A wrong answer costs marks in the exam.', msq: '<b>Choose all that are right.</b> One or more. Nothing is lost for a wrong answer.', nat: '<b>Type a number.</b> Nothing is lost for a wrong answer.' };
-const optHTML = (q, cls = () => '', off) => `<div class="opts ${q.k === 'msq' ? 'ms' : ''}">${q.o.map((o, i) => `<button class="opt ${cls(i)}" data-i="${i}" ${off ? 'disabled' : ''} ${q.k === 'msq' ? `aria-pressed="${/sel/.test(cls(i))}"` : ''}><i>${L4[i]}</i><span>${o}</span></button>`).join('')}</div>`;
+const optHTML = (q, cls = () => '', off) => `<div class="opts ${q.k === 'msq' ? 'ms' : ''} ${q.pic ? 'pics' : ''}">${q.o.map((o, i) => `<button class="opt ${cls(i)}" data-i="${i}" ${off ? 'disabled' : ''} ${q.k === 'msq' ? `aria-pressed="${/sel/.test(cls(i))}"` : ''}><i>${L4[i]}</i><span>${o}</span></button>`).join('')}</div>`;
 const numHTML = (v = '') => `<form class="num" novalidate><label for="na">Your answer</label><input id="na" type="text" inputmode="decimal" autocomplete="off" value="${v}"><button type="button" class="btn alt" id="sgn" aria-label="Change the sign">±</button><p class="err" id="ne" role="alert"></p></form>`;
 const readNum = s => { const x = s.trim().replace(/−/g, '-').replace(/^\+/, '').replace(/^(-?)\./, '$10.').replace(/\.$/, ''); return /^-?\d{1,15}(\.\d{1,6})?$/.test(x) ? x : null; };
-const solution = q => q.k === 'nat' ? K.neg(q.a) : q.k === 'mcq' ? q.o[q.a] : q.a.map(i => L4[i]).join(' and ').replace(/ and (?=.* and )/g, ', '), mine2 = (q, a) => a === null ? '' : q.k === 'nat' ? K.neg(a) : q.k === 'msq' ? a.map(i => L4[i]).join(', ') : L4[a];
+const solution = q => q.k === 'nat' ? K.neg(q.a) : q.k === 'mcq' ? q.pic ? 'option ' + L4[q.a] : q.o[q.a] : q.a.map(i => L4[i]).join(' and ').replace(/ and (?=.* and )/g, ', '), mine2 = (q, a) => a === null ? '' : q.k === 'nat' ? K.neg(a) : q.k === 'msq' ? a.map(i => L4[i]).join(', ') : L4[a];
 const whyHTML = (q, a, extra = '') => { const ok = hit(q, a); return `<div class="why ${ok ? 'ok' : 'no'}"><h3>${ok ? 'Right' : (a === null ? 'Skipped. ' : '') + 'Answer: ' + solution(q)}</h3>${q.e || ''}${extra}</div>`; };
 const marked = (q, a) => i => { const yes = q.k === 'msq' ? q.a.includes(i) : i === q.a, on = q.k === 'msq' ? (a || []).includes(i) : i === a; return (yes ? 'right' : on ? 'wrong' : '') + (q.k === 'msq' && on ? ' sel' : '') + (q.k === 'msq' && yes && !on && a ? ' miss' : ''); };
 const PAPER = `<section class="paper" aria-labelledby="pnh"><h3 id="pnh">Pen and paper</h3><textarea id="pn" aria-labelledby="pnh" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><div class="chips">${['→', '|', '=', '×', '÷', '≤', '₂'].map(c => `<button class="chip" data-c aria-label="Type ${c === '|' ? 'a vertical line' : c}">${c}</button>`).join('')}<button class="chip" id="pnc">Clear</button></div></section>`;
@@ -85,8 +88,11 @@ function report(d) {
 }
 
 /* ---- tests with GATE marking: one-mark questions first, then two-mark questions ---- */
+/* the aptitude test: grammar, words and reading, four with numbers, and three from reasoning and space */
+function aptKeys() { const g = id => shuffle(LINES.find(L => L.id === id).stops), rs = shuffle(['reason', 'space']), ts = shuffle([pickOf(['verbs', 'small', 'gram']), pickOf(['words', 'idiom']), pickOf(['read', 'order']), ...g('numb').slice(0, 2), g('chance')[0], g('shape')[0], ...g(rs[0]).slice(0, 2), g(rs[1])[0]]), out = []; ts.forEach((t, i) => out.push(keysFor(t, i < EXAM.A.one ? 2 : 3, 1, out.map(kindOf), out)[0])); return out; }
+const pickOf = a => a[Math.floor(Math.random() * a.length)];
 function mockKeys(x) { // which stops: C has every C stop, four of them twice, and two foundations. Data structures and algorithms leaves one stop out. The full test has each of these 25 stops once
-  const of = (...ids) => LINES.filter(L => ids.includes(L.id)).flatMap(L => L.stops), cs = of('c', 'cmem'), ds = of('ds', 'algo', 'graph'), ts = shuffle(x === 'C' ? [...cs, ...shuffle(cs).slice(0, 4), ...shuffle(of('base')).slice(0, 2)] : x === 'D' ? shuffle(ds).slice(0, 15) : [...cs, ...ds]), out = [];
+  if (x === 'A') return aptKeys(); const of = (...ids) => LINES.filter(L => ids.includes(L.id)).flatMap(L => L.stops), cs = of('c', 'cmem'), ds = of('ds', 'algo', 'graph'), ts = shuffle(x === 'C' ? [...cs, ...shuffle(cs).slice(0, 4), ...shuffle(of('base')).slice(0, 2)] : x === 'D' ? shuffle(ds).slice(0, 15) : [...cs, ...ds]), out = [];
   ts.forEach((t, i) => out.push(keysFor(t, i < EXAM[x].one ? 2 : 3, 1, out.map(kindOf))[0])); return out;
 }
 function newMock(x) { const k = mockKeys(x); M = { x, k, a: k.map(() => null), f: [], i: 0, left: EXAM[x].min * 60, sp: k.map(() => 0), nt: {} }; saveM(); runMock(); }

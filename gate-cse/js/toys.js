@@ -253,5 +253,5 @@ function player(box, t) {
   run();
 }
 const TOY = {}; for (const t in PLAY) TOY[t] = box => player(box, t); Object.assign(TOY, LIVE);
-const api = { PLAY, FORM, LIVE, TOY, layout, readField, start }; root.TOY = TOY; root.TOYS = api; if (typeof module !== 'undefined' && module) module.exports = api;
+const api = { PLAY, FORM, LIVE, TOY, layout, readField, start, sliders }; root.TOY = TOY; root.TOYS = api; if (typeof module !== 'undefined' && module) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,7 +2,7 @@
 
 A preparation site for the RBI Grade A (General) exam. The Reasoning and Quant sections are ready. The other sections of the paper are listed on the Grade A page and are not built yet.
 
-It also holds a separate section for the GATE CSE 2027 exam in `gate-cse/`: C programming, data structures and algorithms, from zero. See [GATE CSE](#gate-cse) below.
+It also holds a separate section for the GATE CSE 2027 exam in `gate-cse/`: C programming, data structures, algorithms and general aptitude, from zero. See [GATE CSE](#gate-cse) below.
 
 It is a plain static site: no build step, and no account needed. Open `index.html`, or run `npm start` and open the address it prints.
 
@@ -47,11 +47,11 @@ Each person can set a daily time goal and change it at any time. The site counts
 
 `gate-cse/index.html` is its own page with its own scripts. It uses `css/site.css` and `js/time.js` from the main site, and nothing else. Its progress is kept apart: the names in localStorage start with `gate-`, and it has its own database and its own progress file (`gate-cse-progress.json`).
 
-- **One map, 31 stops, 6 lines**: foundations (no computer science needed), C, C inside memory, data structures, algorithms, graphs. Each stop names the stops to know first.
+- **Two maps, 63 stops.** Computer science has 31 stops in 6 lines: foundations (no computer science needed), C, C inside memory, data structures, algorithms, graphs. General aptitude has 32 stops in 6 lines: verbal, numbers, series and chance, shape and data, reasoning, space. Together these cover the whole official aptitude syllabus. Each stop names the stops to know first.
 - **Each stop** has a lesson from zero, a step-by-step model, rules, every kind of question solved, and drills at three levels.
-- **Questions**: 310 generated kinds and 124 written ones, in the three GATE forms (MCQ, MSQ and typed number). They are made for this site. They are not past papers.
+- **Questions**: computer science has 310 generated kinds and 124 written ones, in the three GATE forms (MCQ, MSQ and typed number). General aptitude has 325 kinds and 128 written ones, all with four options and one answer, as in the official CS papers of 2022 to 2026. They are made for this site. They are not past papers.
 - **The study plan** (`#plan`) covers every subject of the CS paper, also those that are not built yet. It starts from today each time, shares out the days that are left, and keeps the hours and the ticks with the progress.
-- **Tests** use the GATE marks: a wrong MCQ costs a third of its marks, and a wrong MSQ or number costs nothing.
+- **Tests** use the GATE marks: a wrong MCQ costs a third of its marks, and a wrong MSQ or number costs nothing. One of them is a general aptitude test: 10 questions, 15 marks.
 
 | Path | What it holds |
 | --- | --- |
@@ -61,16 +61,18 @@ Each person can set a daily time goal and change it at any time. The site counts
 | `gate-cse/data/stops.js`, `gate-cse/data/notes.js` | Map, rules and lessons |
 | `gate-cse/data/plan.js` | Subjects of the study plan: order, marks, hours, topics. Add topics at the end of a list only, because ticks are stored by position |
 | `gate-cse/js/plan.js` | Shares out the days, and the Plan page |
-| `gate-cse/js/toys.js` | The models |
+| `gate-cse/js/ga-*.js` | General aptitude: `ga-core` and `ga-draw` hold shared parts and drawings, `ga-verbal`, `ga-read`, `ga-list` words and texts, `ga-quant`, `ga-data` numbers and charts, `ga-reason`, `ga-space` the rest |
+| `gate-cse/data/stops-ga.js`, `notes-ga.js`, `written-ga.js` | Map, lessons and written questions of general aptitude |
+| `gate-cse/js/toys.js`, `toys-ga.js` | The models |
 | `gate-cse/js/store.js`, `session.js`, `pages.js` | Progress, drills and tests, pages |
 
-Saved mistakes hold only the key. So add new kinds and new written questions **at the end** of their list only, and never change an old one. `test/gate-keys.test.js` checks this; after adding, run `UPDATE=1 node --test test/gate-keys.test.js`.
+Saved mistakes hold only the key. So add new kinds and new written questions **at the end** of their list only, and never change an old one. The lists of written items inside a `ga-*` kind stay as long as they are, because their length decides which item a key opens. Put new items into a new kind. `test/gate-keys.test.js` checks this; after adding, run `UPDATE=1 node --test test/gate-keys.test.js`.
 
 ## Tests
 
 `npm test` works out the answers a second way: it reads the question text, tries all the cases and compares. It also checks that every puzzle has exactly one arrangement and that questions saved by the first version still open. For Quant, `test/quant/` holds a separate solver for every question type and every kind of data set: exactly one of the five options may pass. `SEEDS=300 npm test` checks more questions of each type. The browser tests run when Playwright is installed.
 
-For GATE, `test/gate-c.test.js` compiles every generated C program, every program in the lessons and the written questions with `gcc` and compares the real output (skipped when there is no `gcc`). `test/gate-answers.test.js` works out the other answers a second way, and `test/gate-toys.test.js` does the same for the models. `ROUNDS=100` checks more.
+For GATE, `test/gate-c.test.js` compiles every generated C program, every program in the lessons and the written questions with `gcc` and compares the real output (skipped when there is no `gcc`). `test/gate-answers.test.js` works out the other answers a second way, and `test/gate-toys.test.js` does the same for the models. `test/gate-ga.test.js` does both for general aptitude: `test/ga-solve-num.js` and `test/ga-solve-mind.js` read each question from its words and its picture and solve it again, for example by trying every seating, folding the paper or folding the net. `ROUNDS=100` checks more.
 
 ```
 PLAYWRIGHT=/path/to/playwright CHROME=/path/to/chrome npm test
