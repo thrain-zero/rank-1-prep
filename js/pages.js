@@ -25,7 +25,8 @@ function home() {
   const d = daysLeft(), last = P.sets.slice(-3).reverse();
   app.innerHTML = `${bar('')}<div class="w hero"><div><h1>Rank 1 prep</h1><p>${d > 1 ? 'RBI Grade A, one section at a time. Reasoning and Quant are ready.' : 'Trust your practice.'}</p></div><p class="cd"><b>${d > 0 ? d : d === 0 ? 'Today' : 'Done'}</b><span>${d > 0 ? (d === 1 ? 'day' : 'days') + ' to the exam on 18 January 2027' : 'Exam: 18 January 2027'}</span></p></div>
   ${homeTime()}
-  <div class="w"><a class="ex" href="#rbi-grade-a"><span><b>RBI Grade A</b><span>Officers in Grade A (General), Panel Year 2026</span></span>${track(true)}<span class="gt">Open the Grade A plan</span></a></div>
+  <div class="w"><a class="ex" href="#rbi-grade-a"><span><b>RBI Grade A</b><span>Officers in Grade A (General), Panel Year 2026</span></span>${track(true)}<span class="gt">Open the Grade A plan</span></a>
+  <a class="ex" href="gate-cse/"><span><b>GATE CSE</b><span>C programming, data structures and algorithms for GATE 2027</span></span><span class="gt">Open GATE CSE</span></a></div>
   ${contBand()}
   <div class="w secs"><h2>Sections</h2><div class="lev">${secCards()}</div></div>
   <div class="w two"><section><h2>Latest reports</h2>${last.length ? `<div class="srs">${last.map(setRow).join('')}</div><p><a href="#reports">All reports</a></p>` : '<p class="say">After each set you get your score, the total time and the time for every question. They collect here.</p>'}</section><section><h2>Your progress</h2><p class="say">${keepNote()}</p><p><a href="#progress">${P.n ? 'Save a progress file' : 'Restore progress from a file'}</a></p></section></div>`; onCont(); onHomeTime();

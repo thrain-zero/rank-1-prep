@@ -2,6 +2,8 @@
 
 A preparation site for the RBI Grade A (General) exam. The Reasoning and Quant sections are ready. The other sections of the paper are listed on the Grade A page and are not built yet.
 
+It also holds a separate section for the GATE CSE 2027 exam in `gate-cse/`: C programming, data structures and algorithms, from zero. See [GATE CSE](#gate-cse) below.
+
 It is a plain static site: no build step, no server, no account. Open `index.html`, or run `npm start` and open the address it prints.
 
 ## What is in it
@@ -36,9 +38,31 @@ Each person can set a daily time goal and change it at any time. The site counts
 | `js/session.js` | Drills, puzzle sets, mocks and the report |
 | `js/pages.js` | Pages and navigation |
 
+## GATE CSE
+
+`gate-cse/index.html` is its own page with its own scripts. It uses `css/site.css` and `js/time.js` from the main site, and nothing else. Its progress is kept apart: the names in localStorage start with `gate-`, and it has its own database and its own progress file (`gate-cse-progress.json`).
+
+- **One map, 31 stops, 6 lines**: foundations (no computer science needed), C, C inside memory, data structures, algorithms, graphs. Each stop names the stops to know first.
+- **Each stop** has a lesson from zero, a step-by-step model, rules, every kind of question solved, and drills at three levels.
+- **Questions**: 310 generated kinds and 124 written ones, in the three GATE forms (MCQ, MSQ and typed number). They are made for this site. They are not past papers.
+- **Tests** use the GATE marks: a wrong MCQ costs a third of its marks, and a wrong MSQ or number costs nothing.
+
+| Path | What it holds |
+| --- | --- |
+| `gate-cse/js/core.js` | Seeded random numbers, question shapes, drawings |
+| `gate-cse/js/gen-*.js` | Generators. Key: `g:stop:level:kind:seed`, where kind is the place in its level |
+| `gate-cse/data/written.js` | Written questions. Key: `w:stop:number:seed` |
+| `gate-cse/data/stops.js`, `gate-cse/data/notes.js` | Map, rules and lessons |
+| `gate-cse/js/toys.js` | The models |
+| `gate-cse/js/store.js`, `session.js`, `pages.js` | Progress, drills and tests, pages |
+
+Saved mistakes hold only the key. So add new kinds and new written questions **at the end** of their list only, and never change an old one. `test/gate-keys.test.js` checks this; after adding, run `UPDATE=1 node --test test/gate-keys.test.js`.
+
 ## Tests
 
 `npm test` works out the answers a second way: it reads the question text, tries all the cases and compares. It also checks that every puzzle has exactly one arrangement and that questions saved by the first version still open. For Quant, `test/quant/` holds a separate solver for every question type and every kind of data set: exactly one of the five options may pass. `SEEDS=300 npm test` checks more questions of each type. The browser tests run when Playwright is installed.
+
+For GATE, `test/gate-c.test.js` compiles every generated C program, every program in the lessons and the written questions with `gcc` and compares the real output (skipped when there is no `gcc`). `test/gate-answers.test.js` works out the other answers a second way, and `test/gate-toys.test.js` does the same for the models. `ROUNDS=100` checks more.
 
 ```
 PLAYWRIGHT=/path/to/playwright CHROME=/path/to/chrome npm test
