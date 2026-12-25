@@ -21,7 +21,7 @@ Progress is kept in the browser (localStorage, with a second copy in IndexedDB).
 
 Each person can set a daily time goal and change it at any time. The site counts the time it is open in front of the person and stops when the tab is hidden or nothing is touched for 5 minutes (10 minutes in a set). The time is stored for each day and each device, so joining two copies never counts a minute twice.
 
-**On all devices.** People who sign in with Google on the Progress page get their progress on every device. It is optional. Each save goes to the browser first; the copy is sent every 2 minutes and when the page is left, and copies from different devices are joined. The service stores the Google account number and the progress, not the name or email (`privacy.html`). GATE CSE progress is not synced.
+**On all devices.** People who sign in with Google on the Progress page get their progress on every device. It is optional. Each save goes to the browser first; the copy is sent every 2 minutes and when the page is left, and copies from different devices are joined. The service stores the Google account number, name, email and progress (`privacy.html`). GATE CSE progress is not synced.
 
 ## Files
 
