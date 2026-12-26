@@ -47,8 +47,9 @@ Each person can set a daily time goal and change it at any time. The site counts
 
 `gate-cse/index.html` is its own page with its own scripts. It uses `css/site.css` and `js/time.js` from the main site, and nothing else. Its progress is kept apart: the names in localStorage start with `gate-`, and it has its own database and its own progress file (`gate-cse-progress.json`).
 
+- **The same pages as RBI Grade A, in the same order.** The start page has the paper as a line that turns red, the sections, the latest reports and the way to exam day. `#computer-science` and `#aptitude` each hold one map. `test/ui-gate.test.js` compares the layout of both exams.
 - **Two maps, 63 stops.** Computer science has 31 stops in 6 lines: foundations (no computer science needed), C, C inside memory, data structures, algorithms, graphs. General aptitude has 32 stops in 6 lines: verbal, numbers, series and chance, shape and data, reasoning, space. Together these cover the whole official aptitude syllabus. Each stop names the stops to know first.
-- **Each stop** has a lesson from zero, a step-by-step model, rules, every kind of question solved, and drills at three levels.
+- **Each stop** has a step-by-step model, a lesson from zero, rules, every kind of question solved, and drills at three levels.
 - **Questions**: computer science has 310 generated kinds and 124 written ones, in the three GATE forms (MCQ, MSQ and typed number). General aptitude has 325 kinds and 128 written ones, all with four options and one answer, as in the official CS papers of 2022 to 2026. They are made for this site. They are not past papers.
 - **The study plan** (`#plan`) covers every subject of the CS paper, also those that are not built yet. It starts from today each time, shares out the days that are left, and keeps the hours and the ticks with the progress.
 - **Tests** use the GATE marks: a wrong MCQ costs a third of its marks, and a wrong MSQ or number costs nothing. One of them is a general aptitude test: 10 questions, 15 marks.

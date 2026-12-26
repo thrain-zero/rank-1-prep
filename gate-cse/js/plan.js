@@ -36,7 +36,7 @@ function today(R = planNow()) {
   const om = openMistakes().length; rows.push(['', '15 min', 'Yesterday’s mistakes', om ? `<a href="#mistakes">${om} to redo</a>.` : 'Nothing to redo now. Say yesterday’s rules from memory instead.']); return rows;
 }
 const todayHTML = r => `<ol class="sit tdy">${r.map(([c, w, t, x]) => `<li class="${c}"><small>${w}</small><b>${t}</b>${x}</li>`).join('')}</ol>`;
-const homePlan = () => { const r = today(); return r.length ? `<div class="w secs"><h2>Today’s plan</h2>${todayHTML(r)}<p style="margin-top:16px"><a href="#plan">The whole plan, up to the exam</a></p></div>` : `<div class="w secs"><h2>The plan</h2><p><a href="#plan">Open the study plan</a></p></div>`; };
+const homePlan = () => { const r = today(); return r.length ? `<h3 class="tdh">Today</h3>${todayHTML(r)}` : ''; };
 
 const marks = s => s.id === 'ga' ? '15 marks' : s.with === 'em' || s.with === 'dm' ? '13 marks, shared' : `${s.m[0]} to ${s.m[1]} marks${s.with ? ', shared' : ''}`;
 function station(s, b, R) {

@@ -3,6 +3,7 @@ let view = 'home', want = null;                              // want: the tab to
 const nav = h => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
 const EXAMDAY = new Date(2027, 0, 18), daysLeft = () => Math.round((EXAMDAY - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5), dm = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 const gateHref = () => window.claude?.use ? 'https://thrain-zero.github.io/rank-1-prep/gate-cse/" target="_blank" rel="noopener' : 'gate-cse/'; // the copy inside Claude holds the RBI pages only
+const GATESTOPS = 63, gateDone = () => { const v = local.get('gate-rl1')?.lv; return Math.min(GATESTOPS, Object.values(v && typeof v === 'object' ? v : {}).filter(x => Array.isArray(x) && x[1]).length); }; // GATE keeps its own progress in this browser. The home page only counts its cleared stops
 const top3 = () => [['#rbi-grade-a', 'RBI Grade A'], [gateHref(), 'GATE CSE'], ['#progress', 'Progress']], NAV = [['rbi-grade-a', 'Grade A'], ['reasoning', 'Reasoning'], ['quant', 'Quant'], ['build', 'Build a set'], ['mock', 'Mocks'], ['mistakes', 'Mistakes'], ['reports', 'Reports'], ['progress', 'Progress']];
 const bar = on => `<nav class="site" aria-label="Site"><div class="w"><div class="bt"><a class="br" href="#">Rank 1 prep</a>${timeLink(on === 'time')}</div><div>${on === '' || on === 'time' ? top3().map(([h, n]) => `<a href="${h}">${n}</a>`).join('') : NAV.map(([h, n]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</div></div></nav>`;
 const plainTop = (h, sub = '') => `<div class="top" style="--c:var(--ink);--ct:var(--bg)"><div class="w"><h1>${h}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div>`;
@@ -27,7 +28,7 @@ function home() {
   app.innerHTML = `${bar('')}<div class="w hero"><div><h1>Rank 1 prep</h1><p>${d > 1 ? 'Open your exam and carry on where you stopped.' : 'Trust your practice.'}</p></div><p class="cd"><b>${d > 0 ? d : d === 0 ? 'Today' : 'Done'}</b><span>${d > 0 ? (d === 1 ? 'day' : 'days') + ' to RBI Grade&nbsp;A on 18 January 2027' : 'RBI Grade&nbsp;A: 18 January 2027'}</span></p></div>
   ${homeTime()}
   <div class="w exs"><a class="ex" href="#rbi-grade-a"><span><b>RBI Grade A</b><span>Reasoning, Quant, mocks and the plan to exam day</span></span><span class="done">${M ? EXAM[M.x].name + ' mock in progress' : `${n} of ${ORDER.length} stops cleared`}</span><span class="gt">Open RBI Grade A</span></a>
-  <a class="ex" href="${gateHref()}"><span><b>GATE CSE</b><span>C, data structures, algorithms, general aptitude and a study plan for GATE 2027</span></span><span class="gt">Open GATE CSE</span></a></div>
+  <a class="ex" href="${gateHref()}"><span><b>GATE CSE</b><span>C, data structures, algorithms, general aptitude and a study plan for GATE 2027</span></span>${window.claude?.use ? '' : `<span class="done">${gateDone()} of ${GATESTOPS} stops cleared</span>`}<span class="gt">Open GATE CSE</span></a></div>
   <div class="w keep"><h2>Your progress</h2><p class="say">${keepNote()}</p><p><a href="#progress">${P.n ? 'Save a progress file' : 'Restore progress from a file'}</a></p></div>`; onHomeTime();
 }
 /* exam day as a line: each part is as long as its time, and turns red as the person clears its stops. A dot fills in when its section is complete */
