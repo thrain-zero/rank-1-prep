@@ -2,6 +2,6 @@
   "name": "rank-1-prep",
   "version": "1.0.0",
   "private": true,
-  "description": "Preparation site for the RBI Grade A exam (Reasoning and Quant) and GATE CSE (C, data structures, algorithms and general aptitude): concepts, timed drills, puzzles and mocks.",
+  "description": "Preparation site for the RBI Grade A exam (Reasoning and Quant) and GATE CSE (C, data structures, algorithms, mathematics and general aptitude): concepts, timed drills, puzzles and mocks.",
   "scripts": { "start": "npx --yes http-server -c-1 .", "test": "node --test" }
 }

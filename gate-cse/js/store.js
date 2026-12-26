@@ -2,9 +2,9 @@
    It is kept apart from the RBI pages: every name in localStorage gets "gate-" in front, the second copy has its own database, and the progress file has its own name.
    ../js/time.js is shared with the RBI pages. It uses the names P, merge, save, local, busy, app, bar, plainTop and home from here and from js/pages.js. */
 const $ = (s, r = document) => r.querySelector(s), app = $('#app'), rnd = () => Math.floor(Math.random() * 4294967295);
-const lineOf = t => LINES.find(l => l.stops.includes(t)), ORDER = LINES.flatMap(l => l.stops), linesOf = k => LINES.filter(l => l.track === k), stopsIn = k => linesOf(k).flatMap(l => l.stops); // track: 'cs' or 'ga', the two maps
+const lineOf = t => LINES.find(l => l.stops.includes(t)), ORDER = LINES.flatMap(l => l.stops), linesOf = k => LINES.filter(l => l.track === k), stopsIn = k => linesOf(k).flatMap(l => l.stops); // track: 'cs', 'ma' or 'ga', the three sections of the map
 const LV = ['Warm-up', 'GATE level', 'Rank level'], LVS = ['Get the idea working. 1 mark each', 'Exam-style, 1 mark each. Clears the stop', 'Exam-style, 2 marks each. For a high rank'];
-const EXAM = { C: { one: 5, two: 10, min: 45, name: 'C test' }, D: { one: 5, two: 10, min: 45, name: 'Data structures and algorithms test' }, F: { one: 10, two: 15, min: 72, name: 'Full test' }, A: { one: 5, two: 5, min: 27, name: 'General aptitude test' } };
+const EXAM = { C: { one: 5, two: 10, min: 45, name: 'C test' }, D: { one: 5, two: 10, min: 45, name: 'Data structures and algorithms test' }, F: { one: 10, two: 15, min: 72, name: 'Full test' }, A: { one: 5, two: 5, min: 27, name: 'General aptitude test' }, N: { one: 5, two: 10, min: 45, name: 'Mathematics test' } };
 for (const x of Object.values(EXAM)) { x.n = x.one + x.two; x.max = x.one + 2 * x.two; }
 const blank = () => ({ lv: {}, mist: {}, mocks: [], n: 0, sets: [], goals: [], days: {}, plan: { done: {} } }); // goals and days: ../js/time.js, plan: plan.js
 const KEY = /^[gw]:[a-z]{1,12}(:\d{1,10}){2,3}$/, KINDS = ['drill', 'mist', 'mock', 'mix'], MAXSETS = 60, MAXGOALS = 100, MAXDAYS = 120;

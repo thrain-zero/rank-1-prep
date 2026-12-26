@@ -84,15 +84,21 @@ function report(d) {
   <div class="acts end">${pass && s.l < 3 ? `<button class="btn c" id="up">Go to ${LV[s.l]}</button>` : ''}${now && fresh.again || s.t ? `<button class="btn ${pass ? 'alt' : 'c'}" id="ag">New round</button>` : ''}${pass && s.l > 1 && nx ? `<button class="btn" id="ns">Next stop: ${STOPS[nx].n}</button>` : ''}${s.t && !pass ? '<button class="btn alt" id="ru">Read the concept again</button>' : ''}<button class="btn alt" id="mp">Map</button></div></div></div>`;
   app.querySelectorAll('.tq details').forEach(e => e.ontoggle = () => { const x = rows.find(z => z.i === +e.dataset.r), b = $('.dt', e); if (!e.open || b.innerHTML) return; b.innerHTML = `${x.q.s ? `<div class="stem">${x.q.s}</div>` : ''}<p class="ask">${x.q.q}</p>${x.q.k === 'nat' ? (x.a === null ? '' : `<p class="kd">Your answer: <b>${mine2(x.q, x.a)}</b></p>`) : optHTML(x.q, marked(x.q, x.a), true)}${whyHTML(x.q, x.a)}`; });
   const on = (z, f) => { const b = $(z); if (b) b.onclick = f; };
-  on('#bk', () => nav('reports')); on('#up', () => drill(s.t, s.l + 1)); on('#ag', () => now && fresh.again ? fresh.again() : drill(s.t, s.l)); on('#ns', () => nav(nx)); on('#ru', () => { want = 'learn'; nav(s.t); }); on('#mp', () => nav(mapOf(s.x ? s.x === 'A' ? 'ga' : 'cs' : s.t ? trackOf(s.t) : secNow()))); app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => nav(b.dataset.t));
+  on('#bk', () => nav('reports')); on('#up', () => drill(s.t, s.l + 1)); on('#ag', () => now && fresh.again ? fresh.again() : drill(s.t, s.l)); on('#ns', () => nav(nx)); on('#ru', () => { want = 'learn'; nav(s.t); }); on('#mp', () => nav(mapOf(s.x ? testTrack(s.x) : s.t ? trackOf(s.t) : secNow()))); app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => nav(b.dataset.t));
 }
 
 /* ---- tests with GATE marking: one-mark questions first, then two-mark questions ---- */
 /* the aptitude test: grammar, words and reading, four with numbers, and three from reasoning and space */
 function aptKeys() { const g = id => shuffle(LINES.find(L => L.id === id).stops), rs = shuffle(['reason', 'space']), ts = shuffle([pickOf(['verbs', 'small', 'gram']), pickOf(['words', 'idiom']), pickOf(['read', 'order']), ...g('numb').slice(0, 2), g('chance')[0], g('shape')[0], ...g(rs[0]).slice(0, 2), g(rs[1])[0]]), out = []; ts.forEach((t, i) => out.push(keysFor(t, i < EXAM.A.one ? 2 : 3, 1, out.map(kindOf), out)[0])); return out; }
 const pickOf = a => a[Math.floor(Math.random() * a.length)];
+/* the mathematics test: every part gets about its share of the real paper, and its questions come from different lines while there are any */
+const SHARE = { 'Discrete mathematics': 6, 'Linear algebra': 3, Calculus: 2, 'Probability and statistics': 4 };
+function mathKeys() {
+  const n = EXAM.N.n, parts = [...new Set(linesOf('ma').map(L => L.part))], out = [], q = parts.map(p => { const S = shuffle(linesOf('ma').filter(L => L.part === p)).map(L => shuffle(L.stops)); return Array.from({ length: 12 }, (_, i) => S.map(a => a[i])).flat().filter(Boolean); }), ts = parts.flatMap((p, i) => q[i].splice(0, SHARE[p])); while (ts.length < n) q.forEach(a => { if (ts.length < n && a.length) ts.push(a.shift()); });
+  shuffle(ts).slice(0, n).forEach((t, i) => out.push(keysFor(t, i < EXAM.N.one ? 2 : 3, 1, out.map(kindOf), out)[0])); return out;
+}
 function mockKeys(x) { // which stops: C has every C stop, four of them twice, and two foundations. Data structures and algorithms leaves one stop out. The full test has each of these 25 stops once
-  if (x === 'A') return aptKeys(); const of = (...ids) => LINES.filter(L => ids.includes(L.id)).flatMap(L => L.stops), cs = of('c', 'cmem'), ds = of('ds', 'algo', 'graph'), ts = shuffle(x === 'C' ? [...cs, ...shuffle(cs).slice(0, 4), ...shuffle(of('base')).slice(0, 2)] : x === 'D' ? shuffle(ds).slice(0, 15) : [...cs, ...ds]), out = [];
+  if (x === 'A') return aptKeys(); if (x === 'N') return mathKeys(); const of = (...ids) => LINES.filter(L => ids.includes(L.id)).flatMap(L => L.stops), cs = of('c', 'cmem'), ds = of('ds', 'algo', 'graph'), ts = shuffle(x === 'C' ? [...cs, ...shuffle(cs).slice(0, 4), ...shuffle(of('base')).slice(0, 2)] : x === 'D' ? shuffle(ds).slice(0, 15) : [...cs, ...ds]), out = [];
   ts.forEach((t, i) => out.push(keysFor(t, i < EXAM[x].one ? 2 : 3, 1, out.map(kindOf))[0])); return out;
 }
 function newMock(x) { const k = mockKeys(x); M = { x, k, a: k.map(() => null), f: [], i: 0, left: EXAM[x].min * 60, sp: k.map(() => 0), nt: {} }; saveM(); runMock(); }
