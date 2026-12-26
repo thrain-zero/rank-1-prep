@@ -13,8 +13,8 @@ for (const [name, o] of [['desktop', {}], ['phone', PHONE]]) test('the red line 
 });
 test('the home page holds only the exams, and Grade A holds its sections, reports and plan', opts, async () => {
   const p = await open(); await p.go(''); await clear(p, 3, 2); await p.evaluate(() => { P.sets = [{ d: 5, k: 'drill', t: 'dir', l: 2, q: [['n:dir:2:1', 9, 1]] }]; route(); }); const main = await p.textContent('#app');
-  for (const s of ['.trk', '.next', '.sit', '.srs', 'a[href="#reasoning"]', 'a[href="#quant"]']) assert.strictEqual(await p.locator(s).count(), 0, s); assert.match(main, /5 of 48 stops cleared/); assert.deepStrictEqual(await p.$$eval('.ex', a => a.map(x => x.getAttribute('href'))), ['#rbi-grade-a', 'gate-cse/']);
-  await p.click('.ex >> nth=0'); await p.waitForSelector('.trk'); for (const s of ['.next #go', '.sit', '.srs a[href="#report-5"]', '.lev a[href="#reasoning"]', '.lev a[href="#quant"]']) assert.strictEqual(await p.locator(s).count(), 1, s);
+  for (const s of ['.cd', '.trk', '.next', '.sit', '.srs', 'a[href="#reasoning"]', 'a[href="#quant"]']) assert.strictEqual(await p.locator(s).count(), 0, s); assert.match(main, /5 of 48 stops cleared/); assert.deepStrictEqual(await p.$$eval('.ex', a => a.map(x => x.getAttribute('href'))), ['#rbi-grade-a', 'gate-cse/']);
+  await p.click('.ex >> nth=0'); await p.waitForSelector('.trk'); for (const s of ['.cd', '.next #go', '.sit', '.srs a[href="#report-5"]', '.lev a[href="#reasoning"]', '.lev a[href="#quant"]']) assert.strictEqual(await p.locator(s).count(), 1, s);
   await p.click('.lev a[href="#quant"]'); await p.waitForSelector('#mapw svg'); await p.click('.site a[href="#rbi-grade-a"]'); await p.waitForSelector('.trk'); await p.click('#go'); await p.waitForSelector('#tb-drill'); await p.click('#bk'); await p.waitForSelector('#mapw svg'); await p.click('.br'); await p.waitForSelector('.exs'); assert.deepStrictEqual(p.errs, []);
 });
 test('every address from before still opens its page', opts, async () => {
@@ -23,4 +23,9 @@ test('every address from before still opens its page', opts, async () => {
 });
 test('a mock in progress is named on the home page and resumed from Grade A', opts, async () => {
   const p = await open(); await p.go('mock'); await p.click('#mQA'); await p.waitForSelector('.clock'); await p.evaluate(() => { saveM(); location.hash = ''; }); await p.waitForSelector('.exs'); assert.match(await p.textContent('.ex >> nth=0'), /Quant Grade A mock in progress/); await p.click('.ex >> nth=0'); await p.click('#go'); await p.waitForSelector('.clock'); assert.deepStrictEqual(p.errs, []);
+});
+test('the days left are shown inside each exam, up to and after exam day', opts, async () => {
+  const at = async (page, h, y, m, d) => { const p = await open({ page }); await p.clock.setFixedTime(new Date(y, m, d, 10)); await p.go(h); const t = (await p.textContent('.cd')).replace(/\u00a0/g, ' '); assert.deepStrictEqual(p.errs, []); return t; };
+  for (const [m, d, t] of [[0, 16, '2days to RBI Grade A on 18 January 2027'], [0, 17, '1day to RBI Grade A on 18 January 2027'], [0, 18, 'TodayRBI Grade A: 18 January 2027'], [0, 19, 'DoneRBI Grade A: 18 January 2027']]) assert.strictEqual(await at('', 'rbi-grade-a', 2027, m, d), t);
+  for (const [m, d, t] of [[1, 4, '2days to GATE CSE on 6 and 7 February 2027'], [1, 5, '1day to GATE CSE on 6 and 7 February 2027'], [1, 6, 'TodayGATE CSE: 6 and 7 February 2027'], [1, 7, 'TodayGATE CSE: 6 and 7 February 2027'], [1, 8, 'DoneGATE CSE: 6 and 7 February 2027']]) assert.strictEqual(await at('gate-cse/index.html', '', 2027, m, d), t);
 });

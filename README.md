@@ -8,7 +8,7 @@ It is a plain static site: no build step, and no account needed. Open `index.htm
 
 ## What is in it
 
-- **The home page** has one card for each exam. Everything for RBI Grade A is inside `#rbi-grade-a`: the paper as a line that turns red as stops are cleared, both sections, the latest reports and the plan to exam day.
+- **The home page** has one card for each exam. Everything for RBI Grade A is inside `#rbi-grade-a`: the days left, the paper as a line that turns red as stops are cleared, both sections, the latest reports and the plan to exam day.
 - **Two maps, 48 stops.** Reasoning has 21 stops: quick marks, figure it out, puzzles, read and judge. Quant has 27: quick marks, money and shares, rate, shape and chance, data.
 - **Each stop** has a model to play with, a Concepts page, one-line rules, and drills at three levels.
 - **Questions**: inequality, syllogism, coding, series, words, machine input, direction, relations, ranking and data sufficiency are generated, so every round is new. There are 293 puzzle sets and 171 written critical reasoning questions.

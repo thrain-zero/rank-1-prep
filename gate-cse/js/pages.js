@@ -44,8 +44,8 @@ function phases() {
   return `<ol class="sit">${[['red', `${D(0)} to ${D(R.learn - 1)}`, 'Learn', 'One subject at a time, and a little aptitude every day. The plan shares out the hours you have.'], ['gold', `${D(R.learn)} to ${D(d - 2)}`, 'Full papers', 'One official past paper every second day. On the day between, go through every mistake.'], ['blue', D(d - 1), 'Rest', 'Read the rules once. No new topics.'], ['', '6 and 7 Feb', 'The exam', 'You sit one of three sessions. The admit card says which one.']].map(([c, w, t, x]) => `<li class="${c}"><small>${w}</small><b>${t}</b>${x}</li>`).join('')}</ol>`;
 }
 function home() {
-  const last = P.sets.slice(-3).reverse(), ph = phases(), td = homePlan();
-  app.innerHTML = `${bar('')}<div class="w head"><h1>GATE CSE 2027</h1><p class="say">One computer-based paper of three hours. The CS papers are on 6 and 7 February 2027, and you sit one of them.</p></div>
+  const last = P.sets.slice(-3).reverse(), d = daysLeft(), ph = phases(), td = homePlan(); // the papers are on two days, so the day after EXAMDAY is an exam day too
+  app.innerHTML = `${bar('')}<div class="w head days"><div><h1>GATE CSE 2027</h1><p class="say">One computer-based paper of three hours. The CS papers are on 6 and 7 February 2027, and you sit one of them.</p></div><p class="cd"><b>${d > 0 ? d : d >= -1 ? 'Today' : 'Done'}</b><span>${d > 0 ? (d === 1 ? 'day' : 'days') + ' to GATE&nbsp;CSE on 6 and 7 February 2027' : 'GATE&nbsp;CSE: 6 and 7 February 2027'}</span></p></div>
   <div class="w"><h2 class="sr-h">The paper, drawn to marks</h2>${track()}<p class="say">The line turns red as you clear stops. The paper has 100 marks and one clock of 180 minutes, so you choose where the time goes.</p></div>
   ${contBand()}
   <div class="w secs"><h2>Sections</h2><div class="lev">${secCards()}</div><div class="lev">${PARTS.filter(p => !p.track).map(p => `<div class="lv no"><b>${p.n}</b><span>${p.sub}, ${marksText(p)}</span><span>Not built yet</span></div>`).join('')}</div>${last.length ? `<h2 class="lr">Latest reports</h2><div class="srs">${last.map(setRow).join('')}</div><p><a href="#reports">All reports</a></p>` : ''}</div>
