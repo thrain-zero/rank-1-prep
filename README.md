@@ -1,6 +1,6 @@
 # Rank 1 prep
 
-A preparation site for the RBI Grade A (General) exam. The Reasoning and Quant sections are ready. The other sections of the paper are listed on the Grade A page and are not built yet.
+A preparation site for the RBI Grade A (General) exam. The Reasoning, Quant and English sections are ready. The other sections of the paper are listed on the Grade A page and are not built yet.
 
 It also holds a separate section for the GATE CSE 2027 exam in `gate-cse/`: C programming, data structures, algorithms, mathematics and general aptitude, from zero. See [GATE CSE](#gate-cse) below.
 
@@ -8,11 +8,12 @@ It is a plain static site: no build step, and no account needed. Open `index.htm
 
 ## What is in it
 
-- **The home page** has one card for each exam. Everything for RBI Grade A is inside `#rbi-grade-a`: the days left, the paper as a line that turns red as stops are cleared, both sections, the latest reports and the plan to exam day.
-- **Two maps, 48 stops.** Reasoning has 21 stops: quick marks, figure it out, puzzles, read and judge. Quant has 27: quick marks, money and shares, rate, shape and chance, data.
+- **The home page** has one card for each exam. Everything for RBI Grade A is inside `#rbi-grade-a`: the days left, the paper as a line that turns red as stops are cleared, the three sections, the latest reports and the plan to exam day.
+- **Three maps, 72 stops.** Reasoning has 21 stops: quick marks, figure it out, puzzles, read and judge. Quant has 27: quick marks, money and shares, rate, shape and chance, data. English has 24: grammar, words, sentences, passages.
 - **Each stop** has a model to play with, a Concepts page, one-line rules, and drills at three levels.
 - **Questions**: inequality, syllogism, coding, series, words, machine input, direction, relations, ranking and data sufficiency are generated, so every round is new. There are 293 puzzle sets and 171 written critical reasoning questions.
 - **Quant questions**: 393 question types and 37 kinds of data set (tables, bar and line graphs, pie charts, caselets, mixed sets), all generated with new numbers every time. Each stop lists every type, solved, and the formulas to know.
+- **English questions**: about 3,400 questions, all written for this site: 269 grammar sentences, 197 words, 81 idioms, 72 phrasal verbs, fillers, links, orders, and 63 passages and main idea texts. Each stop lists its words with meanings, or its questions solved.
 - **Build a set** mixes topics. **Mocks** follow the Grade A and Grade B patterns.
 - **A report after every set**: total time, time for each question against a target, and the question itself on tap.
 
@@ -35,6 +36,9 @@ Each person can set a daily time goal and change it at any time. The site counts
 | `js/quant.js`, `js/quant2.js`, `js/quant3.js` | Quant generators. Keys: `q:percent:change:12345` for a question, `d:table:plain:12345:0` for the first question of a data set. New types can be added freely. Changing a type changes the questions that people saved |
 | `data/quant.js` | Quant map, rules, formulas and concept pages |
 | `js/qtoys.js` | The models on the Quant stops |
+| `data/en-*.js` | English sentences, words and passages. Add new ones at the end of a list only: saved mistakes point to them by number. `CLASH`, `IDNO`, `PHNO` and `SWNO` name choices that must never stand together, because both could be right |
+| `js/english.js` | Makes the English questions. Keys: `e:idioms:12i:12345` for a question, `r:longread:3p:12345:0` for the first question of a passage |
+| `data/english.js`, `js/etoys.js` | English map, rules and concept pages, and the models on the stops |
 | `js/board.js`, `js/board-ui.js` | Clue checker and puzzle board |
 | `js/store.js` | Progress, copies and the progress file |
 | `js/time.js` | Daily goal, time on the site and the Your time page |
@@ -75,7 +79,7 @@ Saved mistakes hold only the key. So add new kinds and new written questions **a
 
 ## Tests
 
-`npm test` works out the answers a second way: it reads the question text, tries all the cases and compares. It also checks that every puzzle has exactly one arrangement and that questions saved by the first version still open. For Quant, `test/quant/` holds a separate solver for every question type and every kind of data set: exactly one of the five options may pass. `SEEDS=300 npm test` checks more questions of each type. The browser tests run when Playwright is installed.
+`npm test` works out the answers a second way: it reads the question text, tries all the cases and compares. It also checks that every puzzle has exactly one arrangement and that questions saved by the first version still open. For Quant, `test/quant/` holds a separate solver for every question type and every kind of data set: exactly one of the five options may pass. For English, `test/english.test.js` puts every answer back into its sentence, order or passage. `test/english-keys.json` holds the questions as they are now; after adding new ones, run `WRITE_KEYS=1 node --test test/english.test.js`. `SEEDS=300 npm test` checks more questions of each type. The browser tests run when Playwright is installed.
 
 For GATE, `test/gate-c.test.js` compiles every generated C program, every program in the lessons and the written questions with `gcc` and compares the real output (skipped when there is no `gcc`). `test/gate-answers.test.js` works out the other answers a second way, and `test/gate-toys.test.js` does the same for the models. `test/gate-ga.test.js` does both for general aptitude: `test/ga-solve-num.js` and `test/ga-solve-mind.js` read each question from its words and its picture and solve it again, for example by trying every seating, folding the paper or folding the net. `test/gate-dm.test.js` does the same for discrete mathematics with `test/dm-solve-*.js`: they read the formulas, tables and drawn graphs and try all cases. `test/gate-em.test.js` does it for the rest of mathematics with `test/em-solve-*.js`: they multiply matrices back, measure slopes and areas by numbers and list all cases of a chance. `ROUNDS=100` checks more.
 

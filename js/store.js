@@ -2,9 +2,9 @@
    Four places keep it: localStorage, a second copy in IndexedDB, a file the person saves, and (inside Claude) a private store for the signed-in person. */
 const $ = (s, r = document) => r.querySelector(s), app = $('#app'), rnd = () => Math.floor(Math.random() * 4294967295);
 const lineOf = t => LINES.find(l => l.stops.includes(t)), ORDER = LINES.flatMap(l => l.stops), isPz = t => lineOf(t).id === 'puzzle', isJ = t => lineOf(t).id === 'judge';
-const secOf = t => lineOf(t).sec || 'reasoning', linesOf = s => LINES.filter(l => (l.sec || 'reasoning') === s), orderOf = s => linesOf(s).flatMap(l => l.stops), isQ = t => secOf(t) === 'quant', isD = t => Object.hasOwn(Q.S, t); // isD: questions come in sets of five on the same data
+const secOf = t => lineOf(t).sec || 'reasoning', linesOf = s => LINES.filter(l => (l.sec || 'reasoning') === s), orderOf = s => linesOf(s).flatMap(l => l.stops), isQ = t => secOf(t) === 'quant', isE = t => secOf(t) === 'english', isD = t => Object.hasOwn(Q.S, t) || Object.hasOwn(En.S, t); // isD: questions come in sets on the same data or passage
 const PZID = Object.fromEntries(PZ.map(p => [p.id, p])), LV = ['Warm-up', 'RBI level', 'Topper'], LVS = ['Get the rule working', 'Exam-style. Clears the stop', 'Harder than most mocks'];
-const EXAM = { A: { n: 50, neg: 1 / 3, nt: '⅓', min: 45, sec: 'reasoning', name: 'Reasoning Grade A' }, B: { n: 60, neg: 1 / 4, nt: '¼', min: 45, sec: 'reasoning', name: 'Reasoning Grade B' }, QA: { n: 50, neg: 1 / 3, nt: '⅓', min: 45, sec: 'quant', name: 'Quant Grade A' }, QB: { n: 30, neg: 1 / 4, nt: '¼', min: 25, sec: 'quant', name: 'Quant Grade B' } };
+const EXAM = { A: { n: 50, neg: 1 / 3, nt: '⅓', min: 45, sec: 'reasoning', name: 'Reasoning Grade A' }, B: { n: 60, neg: 1 / 4, nt: '¼', min: 45, sec: 'reasoning', name: 'Reasoning Grade B' }, QA: { n: 50, neg: 1 / 3, nt: '⅓', min: 45, sec: 'quant', name: 'Quant Grade A' }, QB: { n: 30, neg: 1 / 4, nt: '¼', min: 25, sec: 'quant', name: 'Quant Grade B' }, EA: { n: 20, neg: 1 / 3, nt: '⅓', min: 15, sec: 'english', name: 'English Grade A' }, EB: { n: 30, neg: 1 / 4, nt: '¼', min: 25, sec: 'english', name: 'English Grade B' } };
 const blank = () => ({ lv: {}, seen: {}, mist: {}, mocks: [], n: 0, sets: [], goals: [], days: {} }); // goals and days: js/time.js
 const KEY = /^[a-z0-9:.-]{3,60}$/i, KINDS = ['drill', 'pz', 'mist', 'mock', 'mix'], MAXSETS = 60, MAXGOALS = 100, MAXDAYS = 120;
 
@@ -34,7 +34,7 @@ let P = blank(), M = null, busy = false;                    // busy: a set is ru
 const local = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
 
 /* ---- a question is stored as a short key and rebuilt from it, so a saved mistake is the same question later ----
-   g, m: js/engine.js   n, x: js/engine2.js   p: puzzles   c, b: written questions   q, d: js/quant.js and its two companions */
+   g, m: js/engine.js   n, x: js/engine2.js   p: puzzles   c, b: written questions   q, d: js/quant.js and its two companions   e, r: js/english.js */
 function fromKey(k) {
   const [z, a, b, c, i] = String(k).split(':'); let q;
   try {
@@ -44,6 +44,8 @@ function fromKey(k) {
     if (z === 'x') { E.seed(+b); q = E.machineSet2(+a, 5)[+c]; }
     if (z === 'q') q = Q.one(a, b, +c);
     if (z === 'd') q = Q.set(a, b, +c)[+i];
+    if (z === 'e') q = En.one(a, b, +c);
+    if (z === 'r') q = En.set(a, b, +c)[+i];
     if (z === 'p') { const p = PZID[a], x = p.qs[+b]; q = { t: p.t, l: p.l, q: x.q, o: x.o, a: x.a, e: '', pz: p }; }
     if (z === 'c') { const x = CRQ.CR[a][+b]; E.seed(+c); q = CRQ.make(a, x, E.shuf); }
     if (z === 'b') { const x = CRQ.POINT[+a]; E.seed(+b); q = CRQ.make('blood', x, E.shuf); }
